@@ -3,7 +3,12 @@ const icon=n=>'<svg aria-hidden="true"><use href="#i-'+n+'"/></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const art=id=>'art/'+id+'.png';
 const games=ArcadeRules.specs;
-const genres={Arcade:'#fa9372',Puzzle:'#b999fa',Memory:'#ffc368',Word:'#62d9be',Strategy:'#79b8fa'};
+const pageGame=document.body.dataset.game;
+const gameHref=id=>'play-'+id+'.html';
+const artMarkup=(id,cls='')=>'<img class="'+cls+'" src="'+art(id)+'" alt="">';
+const genres={Arcade:'#fa9372',Puzzle:'#b999fa',Memory:'#ffc368',Word:'#62d9be',Strategy:'#79b8fa',Platformer:'#fc9bc4',Sports:'#92e5a8'};
+const newGames=['runner','hoop','pong','merge','mines'];
+const catalog=[...newGames,...Object.keys(games).filter(id=>!newGames.includes(id))];
 const featureIds=['drift','snake','breaker'];
 const heroLines=['Dodge traffic. Chase your high score.','Grab the fruit. Keep your tail in check.','Catch the bounce. Clear every brick.'];
 let feature=0,filter='All games',query='',boardGame='drift',boardScope='',boardRevision=0,toastTimer;
@@ -15,16 +20,20 @@ function beep(hz=440){
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
 function soundButton(){$('sound').innerHTML=icon(soundOn?'sound':'mute');$('sound').setAttribute('aria-label',soundOn?'Mute sound':'Enable sound');$('sound').setAttribute('aria-pressed',String(soundOn));}
 $('sound').onclick=()=>{soundOn=!soundOn;Store.put('sound',soundOn);soundButton();beep();};
-const route=()=>['favorites','leaderboards'].includes(location.hash.slice(1))?location.hash.slice(1):'arcade';
+const route=()=>pageGame?'play':location.hash.startsWith('#leaderboards')?'leaderboards':location.hash==='#favorites'?'favorites':'arcade';
+function selectBoard(){
+  const id=location.hash.split('/')[1];
+  if(Object.hasOwn(games,id)){boardGame=id;boardScope='';}
+}
 function hero(){
   const id=featureIds[feature],parts=games[id][0].split(' ');
-  return '<div class="hero"><img class="hero-art" src="'+art(feature===0?'hero':id)+'" alt=""><div class="hero-shade"></div><div class="hero-copy"><div class="feature-tag">'+icon('bolt')+'Featured game</div><h1>'+parts[0]+' <span>'+parts.slice(1).join(' ')+'</span></h1><p>'+heroLines[feature]+'</p><button class="primary" data-play="'+id+'">'+icon('play')+'Play now</button></div><div class="hero-dots">'+featureIds.map((n,i)=>'<button class="'+(i===feature?'selected':'')+'" data-feature="'+i+'" aria-label="Feature '+games[n][0]+'" aria-pressed="'+(i===feature)+'"></button>').join('')+'</div></div>';
+  return '<div class="hero"><img class="hero-art" src="'+art(feature===0?'hero':id)+'" alt=""><div class="hero-shade"></div><div class="hero-copy"><div class="feature-tag">'+icon('bolt')+'Featured game</div><h1>'+parts[0]+' <span>'+parts.slice(1).join(' ')+'</span></h1><p>'+heroLines[feature]+'</p><a class="primary" href="'+gameHref(id)+'">'+icon('play')+'Play now</a></div><div class="hero-dots">'+featureIds.map((n,i)=>'<button class="'+(i===feature?'selected':'')+'" data-feature="'+i+'" aria-label="Feature '+games[n][0]+'" aria-pressed="'+(i===feature)+'"></button>').join('')+'</div></div>';
 }
 function cards(){
   const fav=Store.items('favorites',[]);
-  const ids=Object.keys(games).filter(id=>(route()!=='favorites'||fav.includes(id))&&(filter==='All games'||games[id][1]===filter)&&games[id][0].toLowerCase().includes(query.toLowerCase().trim()));
+  const ids=catalog.filter(id=>(route()!=='favorites'||fav.includes(id))&&(filter==='All games'||games[id][1]===filter)&&games[id][0].toLowerCase().includes(query.toLowerCase().trim()));
   $('cards').innerHTML=ids.map(id=>{const [title,genre]=games[id],saved=fav.includes(id);
-    return '<article class="card" style="--tint:'+genres[genre]+'"><button class="card-link" data-play="'+id+'" aria-label="Play '+title+'"><span class="cover"><img src="'+art(id)+'" alt=""></span><span class="card-foot"><span><strong class="card-title">'+title+'</strong><span class="genre">'+genre+'</span></span><span class="card-play">'+icon('play')+'</span></span></button><button class="favorite '+(saved?'saved':'')+'" data-fav="'+id+'" aria-label="'+(saved?'Remove '+title+' from':'Add '+title+' to')+' favorites" aria-pressed="'+saved+'">'+icon('heart')+'</button></article>';
+    return '<article class="card" style="--tint:'+genres[genre]+'"><a class="card-link" href="'+gameHref(id)+'" aria-label="Play '+title+'"><span class="cover">'+artMarkup(id)+'</span><span class="card-foot"><span><strong class="card-title">'+title+'</strong><span class="genre">'+genre+'</span></span><span class="card-play">'+icon('play')+'</span></span></a><button class="favorite '+(saved?'saved':'')+'" data-fav="'+id+'" aria-label="'+(saved?'Remove '+title+' from':'Add '+title+' to')+' favorites" aria-pressed="'+saved+'">'+icon('heart')+'</button></article>';
   }).join('');
   $('no-games').hidden=ids.length>0;$('no-games').textContent=route()==='favorites'&&!fav.length?'Tap the heart on a game to save it here.':'No games match your search.';
   if(route()==='favorites')$('total').textContent=fav.length+' games';
@@ -36,18 +45,17 @@ function library(){
 }
 async function leaderboard(){
   const version=++boardRevision;await Store.ready;if(version!==boardRevision||route()!=='leaderboards')return;
-  boardScope||=Store.localServer?'server':Store.user?'shared':'device';
+  boardScope||=Store.localServer?'server':Store.user&&!newGames.includes(boardGame)?'shared':'device';
   $('main').innerHTML='<section class="subpage"><div class="title-row"><h1>Leaderboards</h1></div><div class="board-choice"><select id="board-game" aria-label="Leaderboard game">'+Object.entries(games).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><select id="scope" aria-label="Leaderboard scope"><option value="device">This device</option>'+(Store.localServer?'<option value="server">Local server</option>':'')+'<option value="shared">Online players</option></select></div><div id="results" aria-live="polite"><p>Loading scores…</p></div></section>';
   $('board-game').value=boardGame;$('scope').value=boardScope;
-  $('board-game').onchange=e=>{boardGame=e.target.value;leaderboard();};$('scope').onchange=e=>{boardScope=e.target.value;leaderboard();};
+  $('board-game').onchange=e=>{boardGame=e.target.value;boardScope='';leaderboard();};$('scope').onchange=e=>{boardScope=e.target.value;leaderboard();};
   try{const rows=await Store.leaders(boardGame,boardScope);if(version!==boardRevision||!$('results'))return;
-    $('results').innerHTML=rows.length?'<table class="rank-table"><thead><tr><th>Rank</th><th>Player</th><th>Score</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td>'+esc(r.name)+'</td><td>'+Number(r.score).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No scores yet for '+games[boardGame][0]+'.</p><button class="primary" data-play="'+boardGame+'">'+icon('play')+'Play now</button>';
+    $('results').innerHTML=rows.length?'<table class="rank-table"><thead><tr><th>Rank</th><th>Player</th><th>Score</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td>'+esc(r.name)+'</td><td>'+Number(r.score).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No scores yet for '+games[boardGame][0]+'.</p><a class="primary" href="'+gameHref(boardGame)+'">'+icon('play')+'Play now</a>';
   }catch{if(version===boardRevision&&$('results'))$('results').innerHTML='<p class="empty">Online rankings are unavailable. Select This device to see your saved scores.</p>';}
 }
-function render(){boardRevision++;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route())a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('player-name').textContent=Store.profile();if(route()==='leaderboards')leaderboard();else library();}
+function render(){boardRevision++;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route())a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('player-name').textContent=Store.profile();if(pageGame){if(!$('game-body'))GameUI.open(pageGame);}else if(route()==='leaderboards')leaderboard();else library();}
 $('main').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.play)GameUI.open(b.dataset.play);
   if(b.dataset.feature!==undefined){feature=Number(b.dataset.feature);$('featured').innerHTML=hero();$('featured').querySelector('[data-feature="'+feature+'"]').focus();}
   if(b.dataset.filter){filter=b.dataset.filter;library();document.querySelector('[data-filter="'+filter+'"]').focus();}
   if(b.dataset.fav){const id=b.dataset.fav,list=Store.items('favorites',[]);Store.setItems('favorites',list.includes(id)?list.filter(x=>x!==id):[...list,id]);cards();document.querySelector('[data-fav="'+id+'"]')?.focus();}
@@ -68,6 +76,6 @@ function profileForm(mode='profile'){
   $('switch').onclick=()=>profileForm(signup?'login':'signup');$('auth').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;const msg=$('auth-msg');try{const ok=await Store.account(mode,$('email').value,$('password').value,$('alias')?.value.trim());if(ok){$('dialog').close();boardScope='';render();toast('Signed in');}else msg.textContent='Check your email to confirm your account, then sign in.';}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}};
 }
 $('profile').onclick=()=>profileForm();
-window.addEventListener('hashchange',()=>{filter='All games';query='';if($('dialog').open)$('dialog').close();render();});
+window.addEventListener('hashchange',()=>{filter='All games';query='';selectBoard();if($('dialog').open)$('dialog').close();render();});
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();}});
-soundButton();render();
+soundButton();selectBoard();render();

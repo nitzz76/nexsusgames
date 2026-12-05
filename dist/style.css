@@ -9,3 +9,31 @@ dialog{width:min(520px,95vw);max-height:94dvh;overflow:auto;border:1px solid #45
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 .card-title{display:block;font-size:1.1rem;letter-spacing:-.45px;margin-bottom:5px}.cover-intro{height:190px}
 @media(max-width:600px){.card-title{font-size:1rem}.cover-intro{height:160px}}
+.play-page{max-width:960px;margin:0 auto 48px}
+.back-link{display:inline-block;padding:8px 0;color:#d9c2bd;font-weight:700}
+.play-header{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:15px 0 22px}
+.play-header h1{margin:5px 0;font-size:clamp(2.25rem,6vw,4.1rem);letter-spacing:-.065em;line-height:1}
+.play-header p,.play-details p{color:var(--muted);margin:9px 0 0;line-height:1.5}
+.play-header .play-genre{color:var(--orange);font-size:.9rem;font-weight:800;margin:0}
+.play-page .stage{min-height:clamp(260px,54dvh,490px);background:radial-gradient(ellipse at center,#23243f,#0e101c 70%)}
+.game-intro{isolation:isolate}
+.game-intro .cover-intro{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.game-intro::after{content:"";position:absolute;inset:0;background:#100b1f54;z-index:-1}
+.game-intro button,.result-stage .primary{min-height:50px;padding:12px 24px}
+.play-page .stage canvas{height:min(54dvh,488px);max-width:100%;object-fit:contain}
+.play-page .scorebar{min-height:24px;font-size:1rem}
+.game-actions{justify-content:center;margin-top:12px}
+.play-page .control-row button{min-width:55px;min-height:48px;padding:6px 14px}
+.play-page .control-row:empty{display:none}
+.play-details{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:24px;padding:19px 0;border-top:1px solid var(--line)}
+.play-details h2{font-size:1.12rem;margin:0}
+.play-details .game-foot{margin-top:0;text-align:left}
+.play-details .game-foot small{font-size:.9rem}
+.play-details .rating{justify-content:flex-start}
+.merge-board,.mines-board{width:min(100%,385px)}
+.merge-board{grid-template-columns:repeat(4,1fr)}
+.gem{border-radius:9px;display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#24263a;color:#fff;font-weight:850;font-size:clamp(1rem,5vw,1.6rem)}
+.gem.filled{background:hsl(var(--gem-hue) 48% 35%);border:2px solid hsl(var(--gem-hue) 75% 65%)}
+.mines-board .tile{min-width:0;min-height:0;padding:0;font-size:1rem}
+.mines-board .revealed{background:#1d3347;color:#98e7fe}.mines-board .flagged{color:#ffc283}
+@media(max-width:600px){.play-header{margin-top:8px}.play-details{gap:17px}.play-page .stage canvas{height:min(49dvh,440px)}}
