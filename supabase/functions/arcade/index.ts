@@ -21,7 +21,8 @@ Deno.serve(async request=>{
     const decoder=new TextDecoder();let raw='';
     while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>250000){await reader.cancel();return reply(413,{error:'Round too large'});}raw+=decoder.decode(value,{stream:true});}raw+=decoder.decode();
     const {op,game,id,actions,value}=JSON.parse(raw);
-    if(op!=='finish'&&!Object.hasOwn(rules.specs,game))return reply(400,{error:'Unknown game'});
+    const partnerRating=op==='rate'&&typeof game==='string'&&/^ftg-[0-9]{1,10}$/.test(game);
+    if(op!=='finish'&&!partnerRating&&!Object.hasOwn(rules.specs,game))return reply(400,{error:'Unknown game'});
     if(op==='leaders')return reply(200,{rows:await db('rpc/arcade_leaders','POST',{game_id:game})});
     const auth=request.headers.get('Authorization');if(!auth)return reply(401,{error:'Sign in required'});
     const ur=await fetch(base+'/auth/v1/user',{headers:{apikey:apiKey,Authorization:auth}});if(!ur.ok)return reply(401,{error:'Session expired'});

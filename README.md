@@ -1,6 +1,10 @@
 # Pocket Arcade
 
-Eight instant-play browser games with keyboard and touch controls, favorites, per-game ratings, and leaderboards.
+Pocket Arcade hosts 13 original browser games. Its web directory lets players search external games by title or genre, save favorites, rate a title, and open its provider’s play link. Pocket Arcade leaderboards cover the original games.
+
+## Refresh the game catalog
+
+Run `npm run catalog:sync` to fetch every entry in the FreeToGame browser feed and replace `dist/directory-data.js` after validation. Republish to update the hosted catalog. The directory credits FreeToGame with an active link as required by its [API terms](https://www.freetogame.com/api-doc). Each listing uses a title, genre, play link, and Pocket Arcade’s own generic illustration. Third-party game files, promotional artwork, music and embedded players are excluded from the site.
 
 ## Run locally
 

@@ -11,7 +11,7 @@ const newGames=['runner','hoop','pong','merge','mines'];
 const catalog=[...newGames,...Object.keys(games).filter(id=>!newGames.includes(id))];
 const featureIds=['drift','snake','breaker'];
 const heroLines=['Dodge traffic. Chase your high score.','Grab the fruit. Keep your tail in check.','Catch the bounce. Clear every brick.'];
-let feature=0,filter='All games',query='',boardGame='drift',boardScope='',boardRevision=0,toastTimer;
+let feature=0,boardGame='drift',boardScope='',boardRevision=0,toastTimer;
 let soundOn=Store.get('sound',false),audioCtx;
 function beep(hz=440){
   if(!soundOn)return;
@@ -20,7 +20,7 @@ function beep(hz=440){
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2400);}
 function soundButton(){$('sound').innerHTML=icon(soundOn?'sound':'mute');$('sound').setAttribute('aria-label',soundOn?'Mute sound':'Enable sound');$('sound').setAttribute('aria-pressed',String(soundOn));}
 $('sound').onclick=()=>{soundOn=!soundOn;Store.put('sound',soundOn);soundButton();beep();};
-const route=()=>pageGame?'play':location.hash.startsWith('#leaderboards')?'leaderboards':location.hash==='#favorites'?'favorites':'arcade';
+const route=()=>pageGame?'play':location.hash.startsWith('#directory/')?'directory':location.hash.startsWith('#leaderboards')?'leaderboards':location.hash==='#favorites'?'favorites':'arcade';
 function selectBoard(){
   const id=location.hash.split('/')[1];
   if(Object.hasOwn(games,id)){boardGame=id;boardScope='';}
@@ -28,20 +28,6 @@ function selectBoard(){
 function hero(){
   const id=featureIds[feature],parts=games[id][0].split(' ');
   return '<div class="hero"><img class="hero-art" src="'+art(feature===0?'hero':id)+'" alt=""><div class="hero-shade"></div><div class="hero-copy"><div class="feature-tag">'+icon('bolt')+'Featured game</div><h1>'+parts[0]+' <span>'+parts.slice(1).join(' ')+'</span></h1><p>'+heroLines[feature]+'</p><a class="primary" href="'+gameHref(id)+'">'+icon('play')+'Play now</a></div><div class="hero-dots">'+featureIds.map((n,i)=>'<button class="'+(i===feature?'selected':'')+'" data-feature="'+i+'" aria-label="Feature '+games[n][0]+'" aria-pressed="'+(i===feature)+'"></button>').join('')+'</div></div>';
-}
-function cards(){
-  const fav=Store.items('favorites',[]);
-  const ids=catalog.filter(id=>(route()!=='favorites'||fav.includes(id))&&(filter==='All games'||games[id][1]===filter)&&games[id][0].toLowerCase().includes(query.toLowerCase().trim()));
-  $('cards').innerHTML=ids.map(id=>{const [title,genre]=games[id],saved=fav.includes(id);
-    return '<article class="card" style="--tint:'+genres[genre]+'"><a class="card-link" href="'+gameHref(id)+'" aria-label="Play '+title+'"><span class="cover">'+artMarkup(id)+'</span><span class="card-foot"><span><strong class="card-title">'+title+'</strong><span class="genre">'+genre+'</span></span><span class="card-play">'+icon('play')+'</span></span></a><button class="favorite '+(saved?'saved':'')+'" data-fav="'+id+'" aria-label="'+(saved?'Remove '+title+' from':'Add '+title+' to')+' favorites" aria-pressed="'+saved+'">'+icon('heart')+'</button></article>';
-  }).join('');
-  $('no-games').hidden=ids.length>0;$('no-games').textContent=route()==='favorites'&&!fav.length?'Tap the heart on a game to save it here.':'No games match your search.';
-  if(route()==='favorites')$('total').textContent=fav.length+' games';
-}
-function library(){
-  const fav=route()==='favorites';
-  $('main').innerHTML=(fav?'':'<section id="featured" aria-label="Featured games">'+hero()+'</section>')+'<section class="library"><div class="title-row"><h'+(fav?'1':'2')+'>'+(fav?'Favorites':'Game library')+'</h'+(fav?'1':'2')+'><span class="count" id="total">'+Object.keys(games).length+' games</span></div><div class="toolbar"><div class="chips" aria-label="Game genres">'+['All games',...Object.keys(genres)].map(n=>'<button class="chip '+(n===filter?'active':'')+'" aria-pressed="'+(n===filter)+'" data-filter="'+n+'">'+(n==='All games'?icon('grid'):'')+n+'</button>').join('')+'</div><label class="search">'+icon('search')+'<input id="search" type="search" aria-label="Search games" placeholder="Search games…" value="'+esc(query)+'"></label></div><div class="cards" id="cards"></div><p class="empty" id="no-games" hidden></p></section>';
-  $('search').oninput=e=>{query=e.target.value;cards();};cards();
 }
 async function leaderboard(){
   const version=++boardRevision;await Store.ready;if(version!==boardRevision||route()!=='leaderboards')return;
@@ -53,12 +39,20 @@ async function leaderboard(){
     $('results').innerHTML=rows.length?'<table class="rank-table"><thead><tr><th>Rank</th><th>Player</th><th>Score</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td>'+esc(r.name)+'</td><td>'+Number(r.score).toLocaleString()+'</td></tr>').join('')+'</tbody></table>':'<p class="empty">No scores yet for '+games[boardGame][0]+'.</p><a class="primary" href="'+gameHref(boardGame)+'">'+icon('play')+'Play now</a>';
   }catch{if(version===boardRevision&&$('results'))$('results').innerHTML='<p class="empty">Online rankings are unavailable. Select This device to see your saved scores.</p>';}
 }
-function render(){boardRevision++;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===route())a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});$('player-name').textContent=Store.profile();if(pageGame){if(!$('game-body'))GameUI.open(pageGame);}else if(route()==='leaderboards')leaderboard();else library();}
+function render(){
+  boardRevision++;
+  const current=route(),active=current==='directory'?'arcade':current;
+  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  $('player-name').textContent=Store.profile();
+  if(pageGame){if(!$('game-body'))GameUI.open(pageGame);}
+  else if(current==='leaderboards')leaderboard();
+  else if(current==='directory')ArcadeLibrary.player();
+  else ArcadeLibrary.show();
+}
 $('main').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.feature!==undefined){feature=Number(b.dataset.feature);$('featured').innerHTML=hero();$('featured').querySelector('[data-feature="'+feature+'"]').focus();}
-  if(b.dataset.filter){filter=b.dataset.filter;library();document.querySelector('[data-filter="'+filter+'"]').focus();}
-  if(b.dataset.fav){const id=b.dataset.fav,list=Store.items('favorites',[]);Store.setItems('favorites',list.includes(id)?list.filter(x=>x!==id):[...list,id]);cards();document.querySelector('[data-fav="'+id+'"]')?.focus();}
+  if(b.dataset.fav)ArcadeLibrary.favorite(b.dataset.fav);
 };
 function panel(title,html){
   $('panel').innerHTML='<div class="modal-head"><h2 id="dialog-title">'+esc(title)+'</h2><button class="close" id="close-dialog" aria-label="Close">'+icon('close')+'</button></div>'+html;
@@ -76,6 +70,9 @@ function profileForm(mode='profile'){
   $('switch').onclick=()=>profileForm(signup?'login':'signup');$('auth').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;const msg=$('auth-msg');try{const ok=await Store.account(mode,$('email').value,$('password').value,$('alias')?.value.trim());if(ok){$('dialog').close();boardScope='';render();toast('Signed in');}else msg.textContent='Check your email to confirm your account, then sign in.';}catch(err){msg.textContent=err.message;}finally{btn.disabled=false;}};
 }
 $('profile').onclick=()=>profileForm();
-window.addEventListener('hashchange',()=>{filter='All games';query='';selectBoard();if($('dialog').open)$('dialog').close();render();});
+window.addEventListener('hashchange',event=>{
+  if(!new URL(event.oldURL).hash.startsWith('#directory/')&&route()!=='directory')ArcadeLibrary.reset();
+  selectBoard();if($('dialog').open)$('dialog').close();render();
+});
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const r=$('dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dialog').close();}});
 soundButton();selectBoard();render();

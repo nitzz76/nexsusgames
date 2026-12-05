@@ -186,5 +186,5 @@ const GameUI=(()=>{
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&current&&!current.ended&&frequency&&!paused)togglePause();});
 
   window.addEventListener('pagehide',()=>{if(current&&!current.ended&&current.actions.length)end();});
-  return {open};
+  return {open,rating};
 })();

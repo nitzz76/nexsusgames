@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "admin": "node server.mjs --admin"
+    "admin": "node server.mjs --admin",
+    "catalog:sync": "node scripts/sync-catalog.mjs"
   },
   "engines": { "node": ">=22.13" }
 }

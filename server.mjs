@@ -30,7 +30,8 @@ function api(op,body,req,res){
     res.setHeader('Set-Cookie','arcade_session='+id+'; Path=/; HttpOnly; SameSite=Strict');
   }
   const {game}=body;
-  if(op!=='finish'&&!Object.hasOwn(specs,game))throw Error('Unknown game');
+  const partnerRating=op==='rate'&&typeof game==='string'&&/^ftg-[0-9]{1,10}$/.test(game);
+  if(op!=='finish'&&!partnerRating&&!Object.hasOwn(specs,game))throw Error('Unknown game');
   if(op==='leaders'){
     return {rows:db.prepare('SELECT p.name,max(r.score) AS score FROM rounds r JOIN players p ON p.id=r.player WHERE game=? AND score IS NOT NULL GROUP BY p.id ORDER BY score DESC,p.name,p.id LIMIT 10').all(game)};
   }
