@@ -1,0 +1,240 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0f19;
+  --panel: #111827;
+  --panel-hi: #182235;
+  --line: rgba(255, 255, 255, 0.12);
+  --ink: #f8fafc;
+  --muted: #94a3b8;
+  --orange: #818cf8;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 14px 16px 28px;
+  min-height: 100vh;
+  background:
+    radial-gradient(600px 320px at 15% 0%, rgba(99, 102, 241, 0.14), transparent 60%),
+    radial-gradient(500px 280px at 85% 5%, rgba(139, 92, 246, 0.12), transparent 58%),
+    var(--bg);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+main#puzzle {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#gamemenu {
+  width: 100%;
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+#gamemenu ul {
+  gap: 6px;
+  padding: 4px;
+}
+
+#gamemenu li {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+  margin: 0;
+  color: var(--ink);
+}
+
+#gamemenu li[role=separator] {
+  width: 8px;
+  background: transparent;
+  border: 0;
+}
+
+#gamemenu li > * {
+  padding: 7px 12px;
+  border-radius: 6px;
+}
+
+#gamemenu li > :hover:not(:disabled),
+#gamemenu li > .focus-within {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--orange);
+}
+
+#gamemenu :disabled {
+  color: #6b6a7a;
+}
+
+#gamemenu ul ul {
+  background: #1c1c28;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  gap: 2px;
+}
+
+#gamemenu ul ul li {
+  border: 0;
+  border-radius: 6px;
+}
+
+#gamemenu li > div:after,
+#gamemenu li li > div:after {
+  filter: invert(0.9);
+}
+
+#resizable {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #161620;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  max-width: 100%;
+}
+
+#puzzlecanvas {
+  max-width: 100%;
+  touch-action: none;
+}
+
+#statusbar {
+  background: #191924;
+  color: var(--ink);
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: 4px 10px;
+  height: auto;
+  min-height: 1.7em;
+  font-size: 0.82rem;
+}
+
+#dlgform {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+}
+
+#dlgform input,
+#dlgform select {
+  background: #12121a;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
+
+#dlgform button {
+  background: var(--orange);
+  color: #20131b;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+main#puzzle > p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 12px 0 4px;
+}
+
+main#puzzle > p a {
+  color: var(--orange);
+  margin-left: 8px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#apology {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--muted);
+  padding: 14px 20px;
+}
+
+details.help {
+  width: 100%;
+  max-width: 720px;
+  margin-top: 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+details.help summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 700;
+  user-select: none;
+}
+
+details.help p {
+  margin: 8px 0 0;
+}
+
+.standalone-bar {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.standalone-bar a {
+  color: var(--orange);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel-hi: #f8fafc;
+  --line: rgba(15, 23, 42, 0.14);
+  --ink: #0f172a;
+  --muted: #475569;
+}
+
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(600px 320px at 15% 0%, rgba(99, 102, 241, 0.12), transparent 60%),
+    radial-gradient(500px 280px at 85% 5%, rgba(139, 92, 246, 0.1), transparent 58%),
+    var(--bg);
+}
+
+:root[data-theme="light"] #resizable {
+  background: #ffffff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+}
+
+:root[data-theme="light"] #statusbar {
+  background: #f8fafc;
+  color: #0f172a;
+}

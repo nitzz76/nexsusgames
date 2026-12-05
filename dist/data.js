@@ -2,10 +2,11 @@ const Store = (() => {
   const prefix='pocket-arcade-v1:';
   function get(k,f){try{return JSON.parse(localStorage.getItem(prefix+k))??f;}catch{return f;}}
   function put(k,v){try{localStorage.setItem(prefix+k,JSON.stringify(v));}catch{}}
-  const cfg=window.arcadeConfig;
+  const cfg=window.arcadeConfig||{localOnly:true};
+  const localOnly=Boolean(cfg.localOnly||!cfg.supabaseUrl);
   let session=get('session',null), refreshing, localServer=false, ready;
-  const profile=()=>session?.user?.user_metadata?.display_name||get('alias','Player');
-  const bucket=()=>session?.user?.id||'guest';
+  const profile=()=>get('playerAccount',null)||get('alias','Player');
+  const bucket=()=>get('playerAccount',null)?'acct:'+get('playerAccount',null):'guest';
   const items=(k,f)=>get(bucket()+k,f);
   const setItems=(k,v)=>put(bucket()+k,v);
   async function request(url,opts={}){
@@ -17,12 +18,13 @@ const Store = (() => {
   const json=(method,body,headers={})=>({method,headers:{'Content-Type':'application/json',...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
   function saveSession(s){session=s;put('session',s);}
   async function token(){
-    if(!session)return null;
+    if(localOnly||!session)return null;
     if((session.expires_at||0)*1000>Date.now()+60000)return session.access_token;
     refreshing??=request(cfg.supabaseUrl+'/auth/v1/token?grant_type=refresh_token',json('POST',{refresh_token:session.refresh_token},{apikey:cfg.publishableKey})).then(s=>{saveSession(s);return s.access_token;}).finally(()=>{refreshing=null;});
     return refreshing;
   }
   async function account(mode,email,password,name){
+    if(localOnly)throw Error('Local-only mode is active.');
     const path=mode==='signup'?'signup':'token?grant_type=password';
     const data=await request(cfg.supabaseUrl+'/auth/v1/'+path,json('POST',{email,password,...(mode==='signup'?{data:{display_name:name}}:{})},{apikey:cfg.publishableKey}));
     if(data.access_token){saveSession(data);return true;}return false;
@@ -40,7 +42,7 @@ const Store = (() => {
     return request(cfg.supabaseUrl+'/functions/v1/arcade',json('POST',{op,...params},{apikey:cfg.publishableKey,...(t?{Authorization:'Bearer '+t}:{})}));
   }
   async function personal(key,value){
-    if(!session)return false;
+    if(localOnly||!session)return false;
     try{
       const t=await token();
       const user=await request(cfg.supabaseUrl+'/auth/v1/user',json('PUT',{data:{[key]:value}},{apikey:cfg.publishableKey,Authorization:'Bearer '+t}));
@@ -76,6 +78,41 @@ const Store = (() => {
     if(scope==='server')return (await local('leaders',{game})).rows;
     return items('scores',[]).filter(r=>r.game===game).sort((a,b)=>b.score-a.score).slice(0,10);
   }
+  async function playerLogin(name,pin){
+    await ready;
+    if(!localServer)throw Error('Local server is offline.');
+    const res=await local('player-login',{name,pin});
+    put('playerAccount',res.name);
+    return res;
+  }
+  async function playerLogout(){
+    put('playerAccount',null);
+    put('alias','Player');
+    if(localServer){try{await local('player-logout',{});}catch{}}
+  }
+  async function adminStatus(){
+    await ready;
+    if(!localServer)return {authenticated:false};
+    return local('admin-status',{});
+  }
+  async function adminLogin(username,password){
+    await ready;
+    if(!localServer)throw Error('Local server is offline.');
+    return local('admin-login',{username,password});
+  }
+  async function adminLogout(){
+    if(localServer){try{await local('admin-logout',{});}catch{}}
+  }
+  async function adminReport(){
+    await ready;
+    if(!localServer)throw Error('Local server is offline.');
+    return local('admin-report',{});
+  }
+  async function adminClear(){
+    await ready;
+    if(!localServer)throw Error('Local server is offline.');
+    return local('admin-clear',{});
+  }
   ready=init();
-  return {get,put,items,setItems,account,signout,profile,begin,finish,rate,leaders,ready,get localServer(){return localServer;},get user(){return session?.user;}};
+  return {get,put,items,setItems,account,signout,profile,begin,finish,rate,leaders,playerLogin,playerLogout,adminStatus,adminLogin,adminLogout,adminReport,adminClear,ready,get playerAccount(){return get('playerAccount',null);},get localOnly(){return localOnly;},get localServer(){return localServer;},get user(){return localOnly?null:session?.user;}};
 })();

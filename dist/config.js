@@ -1,5 +1,4 @@
-// Set the two public values from your Supabase project's API settings to enable cloud accounts.
+// Local-first mode: all games, scores, ratings, and favorites run locally with zero external dependencies.
 window.arcadeConfig = {
-  supabaseUrl: 'https://hfqlzbuqpazfhkahmuec.supabase.co',
-  publishableKey: 'sb_publishable_vhk87GUhW1-28CEQvdsfuA__kccP9XY'
+  localOnly: true
 };

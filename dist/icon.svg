@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 28" shape-rendering="crispEdges"><path fill="#ff754e" d="M6 4h8v2h6V4h8v2h2v5h2v7h2v6h-2v2h-6v-2h-3v-3H11v3H8v2H2v-2H0v-6h2v-7h2V6h2z"/><path fill="#1b1420" d="M8 9h3v3h3v3h-3v3H8v-3H5v-3h3zm15 5h3v3h-3zm4-5h3v3h-3z"/><path fill="#ffb089" d="M7 4h7v2H7zm14 0h6v2h-6z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="pa-sq" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="pa-tri" x1="12" y1="10" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e0e7ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="32" height="32" rx="9" fill="url(#pa-sq)"/>
+  <rect x="2.6" y="2.6" width="30.8" height="30.8" rx="8.4" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+  <path d="M13.5 11.4c0-.9 1-1.5 1.8-1l10.2 6.6c.7.4.7 1.6 0 2l-10.2 6.6c-.8.5-1.8-.1-1.8-1V11.4z" fill="url(#pa-tri)"/>
+  <circle cx="24.5" cy="11.5" r="2.2" fill="#38bdf8"/>
+</svg>
