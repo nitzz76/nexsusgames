@@ -1,0 +1,10 @@
+{
+  "name": "pocket-arcade",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "admin": "node server.mjs --admin"
+  },
+  "engines": { "node": ">=22.13" }
+}
